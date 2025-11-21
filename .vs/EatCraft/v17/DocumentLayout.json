@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\MyData\\magang nasional\\dotnet\\EatCraft\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{D16822AE-A2B7-42F3-A2CB-51E973470705}|EatCraft.api\\EatCraft.api.csproj|c:\\mydata\\magang nasional\\dotnet\\eatcraft\\eatcraft.api\\eatcraft.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{D16822AE-A2B7-42F3-A2CB-51E973470705}|EatCraft.api\\EatCraft.api.csproj|solutionrelative:eatcraft.api\\eatcraft.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "EatCraft.api",
+              "DocumentMoniker": "C:\\MyData\\magang nasional\\dotnet\\EatCraft\\EatCraft.api\\EatCraft.api.csproj",
+              "RelativeDocumentMoniker": "EatCraft.api\\EatCraft.api.csproj",
+              "ToolTip": "C:\\MyData\\magang nasional\\dotnet\\EatCraft\\EatCraft.api\\EatCraft.api.csproj",
+              "RelativeToolTip": "EatCraft.api\\EatCraft.api.csproj",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-11-21T04:16:19.443Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
