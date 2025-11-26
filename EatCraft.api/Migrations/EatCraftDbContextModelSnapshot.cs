@@ -49,6 +49,9 @@ namespace EatCraft.api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RecipeId")
+                        .IsUnique();
+
                     b.ToTable("tbl_food", (string)null);
                 });
 
@@ -56,23 +59,27 @@ namespace EatCraft.api.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("description");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("name");
 
                     b.Property<string>("Source")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("source");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Ingredients");
+                    b.ToTable("tbl_ingredient", (string)null);
                 });
 
             modelBuilder.Entity("Order", b =>
@@ -97,6 +104,8 @@ namespace EatCraft.api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("tbl_order", (string)null);
                 });
 
@@ -120,6 +129,10 @@ namespace EatCraft.api.Migrations
                         .HasColumnName("quantity");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FoodId");
+
+                    b.HasIndex("OrderId");
 
                     b.ToTable("tbl_order_item", (string)null);
                 });
@@ -146,6 +159,9 @@ namespace EatCraft.api.Migrations
                         .HasColumnName("user_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("tbl_preference", (string)null);
                 });
@@ -197,6 +213,10 @@ namespace EatCraft.api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IngredientId");
+
+                    b.HasIndex("RecipeId");
+
                     b.ToTable("tbl_recipe_ingredient", (string)null);
                 });
 
@@ -222,11 +242,11 @@ namespace EatCraft.api.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(100)")
+                        .HasColumnType("nvarchar(10)")
                         .HasColumnName("name");
 
-                    b.Property<long?>("Otp")
-                        .HasColumnType("bigint")
+                    b.Property<short?>("Otp")
+                        .HasColumnType("smallint")
                         .HasColumnName("otp");
 
                     b.Property<string>("Password")
@@ -242,6 +262,106 @@ namespace EatCraft.api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("tbl_user", (string)null);
+                });
+
+            modelBuilder.Entity("Food", b =>
+                {
+                    b.HasOne("Recipe", "Recipe")
+                        .WithOne("Food")
+                        .HasForeignKey("Food", "RecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("Order", b =>
+                {
+                    b.HasOne("User", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OrderItem", b =>
+                {
+                    b.HasOne("Food", "Food")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("FoodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Food");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Preference", b =>
+                {
+                    b.HasOne("User", "User")
+                        .WithOne("Preference")
+                        .HasForeignKey("Preference", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RecipeIngredient", b =>
+                {
+                    b.HasOne("Ingredient", "Ingredient")
+                        .WithMany("RecipeIngredients")
+                        .HasForeignKey("IngredientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Recipe", "Recipe")
+                        .WithMany("RecipeIngredients")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ingredient");
+
+                    b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("Food", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("Ingredient", b =>
+                {
+                    b.Navigation("RecipeIngredients");
+                });
+
+            modelBuilder.Entity("Order", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("Recipe", b =>
+                {
+                    b.Navigation("Food");
+
+                    b.Navigation("RecipeIngredients");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.Navigation("Orders");
+
+                    b.Navigation("Preference");
                 });
 #pragma warning restore 612, 618
         }

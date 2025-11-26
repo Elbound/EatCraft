@@ -20,216 +20,62 @@ public class EatCraftDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //User Table Config
-       // User Table Config
-        modelBuilder.Entity<User>(e =>
-        {
-            e.ToTable("tbl_user"); //ubah nama tabel
-            e.HasKey(k => k.Id); //bikin PK jadi Id
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(EatCraftDbContext).Assembly);
 
-            e.Property(p => p.Id)
-                .HasColumnName("id");
+        modelBuilder.Entity<Employee>()
+            .HasOne(e => e.Manager)
+            .WithMany(m => m.Employees)
+            .HasForeignKey(e => e.ManagerId);
 
-            e.Property(p => p.Name)
-                .HasColumnType("nvarchar(100)") //ubah jadi nvarchar(limit) klo gk dia auto jadi nvarchar(max)
-                .HasColumnName("name") //ubah nama kolom itu kan di cs kita pascal jadi kapital di db jd kecil semua
-                .IsRequired();
-
-            e.Property(p => p.Email)
-                .HasColumnType("nvarchar(100)")
-                .HasColumnName("email")
-                .IsRequired();
-
-            e.Property(p => p.Password)
-                .HasColumnType("nvarchar(max)")
-                .HasColumnName("password")
-                .IsRequired();
-
-            e.Property(p => p.Otp)
-                .HasColumnName("otp");
-
-            e.Property(p => p.Expired)
-                .HasColumnName("expired");
-
-            e.Property(p => p.IsUsed)
-                .HasColumnName("is_used")
-                .IsRequired();
-
-            e.Property(p => p.Role)
-                .HasColumnType("nvarchar(20)")
-                .HasColumnName("role")
-                .HasConversion<string>() //contoh enum ke string
-                .IsRequired();
-        });
-
+        //one food to one recipe
+        modelBuilder.Entity<Food>()
+            .HasOne(f => f.Recipe)
+            .WithOne(r => r.Food)
+            .HasForeignKey<Food>(f => f.RecipeId)//tentuin foreign key di entity mana
+            .OnDelete(DeleteBehavior.Restrict);//kondisi supaya klo 1 ke apus 1 lagi ke apus juga
         
-         //Food Table Config
-        // Food Table Config
-        modelBuilder.Entity<Food>(e =>
-        {
-            e.ToTable("tbl_food");
-            e.HasKey(k => k.Id);
+        //one user to one preference
+        modelBuilder.Entity<User>()
+            .HasOne(u=> u.Preference)
+            .WithOne(p=> p.User)
+            .HasForeignKey<Preference>(p => p.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-            e.Property(p => p.Id)
-                .HasColumnName("id");
 
-            e.Property(p => p.Name)
-                .HasColumnType("nvarchar(100)")
-                .HasColumnName("name")
-                .IsRequired();
-
-            e.Property(p => p.Description)
-                .HasColumnType("nvarchar(max)")
-                .HasColumnName("description")
-                .IsRequired();
-
-            e.Property(p => p.Price)
-                .HasColumnName("price")
-                .IsRequired();
-
-            e.Property(p => p.RecipeId)
-                .HasColumnName("recipe_id")
-                .IsRequired();
-        });
-
+        //one user to many orders
+        modelBuilder.Entity<Order>()
+            .HasOne(u => u.User)
+            .WithMany(o => o.Orders)
+            .HasForeignKey(o => o.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
         
-        //Ingredient Table Config
-        // Food Table Config
-        modelBuilder.Entity<Food>(e =>
-        {
-            e.ToTable("tbl_food");
-            e.HasKey(k => k.Id);
+        //one recipe to many recipeingredients
+        modelBuilder.Entity<RecipeIngredient>()
+            .HasOne(ri => ri.Recipe)
+            .WithMany(r => r.RecipeIngredients)
+            .HasForeignKey(ri => ri.RecipeId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        //one ingredient to many recipeingredients
+        modelBuilder.Entity<RecipeIngredient>()
+            .HasOne(ri => ri.Ingredient)
+            .WithMany(i => i.RecipeIngredients)
+            .HasForeignKey(ri => ri.IngredientId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-            e.Property(p => p.Id)
-                .HasColumnName("id");
+        //one order to many orderitems
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(oi => oi.Order)
+            .WithMany(o => o.OrderItems)
+            .HasForeignKey(oi => oi.OrderId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-            e.Property(p => p.Name)
-                .HasColumnType("nvarchar(100)")
-                .HasColumnName("name")
-                .IsRequired();
-
-            e.Property(p => p.Description)
-                .HasColumnType("nvarchar(max)")
-                .HasColumnName("description")
-                .IsRequired();
-
-            e.Property(p => p.Price)
-                .HasColumnName("price")
-                .IsRequired();
-
-            e.Property(p => p.RecipeId)
-                .HasColumnName("recipe_id")
-                .IsRequired();
-        });
-
-
-        //Recipe Table Config
-        modelBuilder.Entity<Recipe>(e=>
-        {
-            e.ToTable("tbl_recipes");
-            e.HasKey(k => k.Id);
-            e.Property(p => p.Id)
-                .HasColumnName("id");
-            e.Property(p => p.Steps)
-                .HasColumnType("nvarchar(max)")
-                .HasColumnName("steps")
-                .IsRequired();
-            e.Property(p => p.CookingTime)
-                .HasColumnName("cooking_time")
-                .IsRequired();
-        });
-
-        //RecipeIngredient Table Config
-        modelBuilder.Entity<RecipeIngredient>(e =>
-        {
-            e.ToTable("tbl_recipe_ingredient");
-            e.HasKey(k => k.Id);
-            e.Property(p => p.Id)
-                .HasColumnName("id");
-            e.Property(p=> p.Quantity)
-                .HasColumnName("quantity")
-                .IsRequired();
-            e.Property(p => p.Measurement)
-                .HasColumnType("nvarchar(20)")
-                .HasColumnName("measurement")
-                .HasConversion<string>()
-                .IsRequired();
-            e.Property(p => p.RecipeId)
-                .HasColumnName("recipe_id")
-                .IsRequired();
-            e.Property(p => p.IngredientId)
-                .HasColumnName("ingredient_id")
-                .IsRequired();
-        });
-
-        // Order Table Config
-        modelBuilder.Entity<Order>(e =>
-        {
-            e.ToTable("tbl_order");
-            e.HasKey(k => k.Id);
-            e.Property(p => p.Id)
-                .HasColumnName("id");
-            e.Property(p => p.date)
-                .HasColumnName("order_date")
-                .IsRequired();
-            e.Property(p => p.Status)
-                .HasColumnType("nvarchar(20)")
-                .HasColumnName("status")
-                .HasConversion<string>()
-                .IsRequired();
-            e.Property(p => p.UserId)
-                .HasColumnName("user_id")
-                .IsRequired();
-        });
-
-        // OrderItem Table Config
-        modelBuilder.Entity<OrderItem>(e =>
-        {
-            e.ToTable("tbl_order_item");
-            e.HasKey(k => k.Id);
-
-            e.Property(p => p.Id)
-                .HasColumnName("id");
-
-            e.Property(p => p.Quantity)
-                .HasColumnName("quantity")
-                .IsRequired();
-
-            e.Property(p => p.OrderId)
-                .HasColumnName("order_id")
-                .IsRequired();
-
-            e.Property(p => p.FoodId)
-                .HasColumnName("food_id")
-                .IsRequired();
-        });
-
-        // Preference Table Config
-        modelBuilder.Entity<Preference>(e =>
-        {
-            e.ToTable("tbl_preference");
-            e.HasKey(k => k.Id);
-
-            e.Property(p => p.Id)
-                .HasColumnName("id");
-
-            e.Property(p => p.Type)
-                .HasColumnType("nvarchar(20)")
-                .HasColumnName("type")
-                .HasConversion<string>()
-                .IsRequired();
-
-            e.Property(p => p.Goals)
-                .HasColumnType("nvarchar(20)")
-                .HasColumnName("goals")
-                .HasConversion<string>()
-                .IsRequired();
-
-            e.Property(p => p.UserId)
-                .HasColumnName("user_id")
-                .IsRequired();
-        });
-
+        //one food to many orderitems
+        modelBuilder.Entity<OrderItem>()
+            .HasOne(oi => oi.Food)
+            .WithMany(f => f.OrderItems)
+            .HasForeignKey(oi => oi.FoodId)
+            .OnDelete(DeleteBehavior.Restrict);
 
 
     }

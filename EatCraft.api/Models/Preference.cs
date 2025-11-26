@@ -4,6 +4,10 @@ public class Preference
     public PreferenceType Type {get; set;}
     public PreferenceGoals Goals {get; set;}
     public Guid UserId {get; set;}
+
+    //cardinality
+    public User? User { get; set;} 
+
 }
 
 public enum PreferenceType

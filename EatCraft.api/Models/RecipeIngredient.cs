@@ -5,6 +5,10 @@ public class RecipeIngredient
     public MeasurementUnit Measurement { get; set;}
     public Guid RecipeId { get; set;}
     public Guid IngredientId { get; set;}
+
+    //cardinality
+    public Recipe? Recipe { get; set;} 
+    public Ingredient? Ingredient { get; set;} 
 }
 
 public enum MeasurementUnit
