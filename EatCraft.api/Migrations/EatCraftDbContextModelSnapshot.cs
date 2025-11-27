@@ -262,6 +262,17 @@ namespace EatCraft.api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("tbl_user", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000001"),
+                            Email = "admin1@gmail.com",
+                            IsUsed = false,
+                            Name = "admin",
+                            Password = "admin123",
+                            Role = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("Food", b =>

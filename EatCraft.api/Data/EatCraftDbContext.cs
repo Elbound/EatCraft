@@ -20,19 +20,21 @@ public class EatCraftDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        //build configuration
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(EatCraftDbContext).Assembly);
 
-        modelBuilder.Entity<Employee>()
-            .HasOne(e => e.Manager)
-            .WithMany(m => m.Employees)
-            .HasForeignKey(e => e.ManagerId);
+        // modelBuilder.Entity<Employee>()
+        //     .HasOne(e => e.Manager)
+        //     .WithMany(m => m.Employees)
+        //     .HasForeignKey(e => e.ManagerId);
 
+        //add cardinality relation
         //one food to one recipe
         modelBuilder.Entity<Food>()
             .HasOne(f => f.Recipe)
             .WithOne(r => r.Food)
             .HasForeignKey<Food>(f => f.RecipeId)//tentuin foreign key di entity mana
-            .OnDelete(DeleteBehavior.Restrict);//kondisi supaya klo 1 ke apus 1 lagi ke apus juga
+            .OnDelete(DeleteBehavior.Cascade);//kondisi supaya klo 1 ke apus 1 lagi ke apus juga
         
         //one user to one preference
         modelBuilder.Entity<User>()
@@ -54,7 +56,7 @@ public class EatCraftDbContext : DbContext
             .HasOne(ri => ri.Recipe)
             .WithMany(r => r.RecipeIngredients)
             .HasForeignKey(ri => ri.RecipeId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
         
         //one ingredient to many recipeingredients
         modelBuilder.Entity<RecipeIngredient>()
@@ -78,6 +80,8 @@ public class EatCraftDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
 
+        //ddefault data from seed
+        modelBuilder.Entity<User>().HasData(EatCraftDataSeeder.GetDefaultUsers());
     }
 
 }
